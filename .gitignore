@@ -16,3 +16,27 @@ test-results/
 
 # Local infrastructure
 .localstack/
+
+# .NET build artifacts
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Tt]est[Rr]esults/
+*.trx
+*.nupkg
+*.snupkg
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# Operating system
+.DS_Store
+Thumbs.db
