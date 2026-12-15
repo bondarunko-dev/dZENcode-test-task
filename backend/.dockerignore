@@ -1,0 +1,35 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+**/artifacts/
+**/TestResults/
+
+# Test and coverage results
+**/*.trx
+**/coverage/
+**/coverage.*
+
+# NuGet packages
+**/*.nupkg
+**/*.snupkg
+
+# IDE files
+**/.vs/
+**/.idea/
+**/*.user
+**/*.suo
+**/*.userosscache
+**/*.sln.docstates
+
+# Git
+.git/
+.gitignore
+
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Operating system
+**/.DS_Store
+**/Thumbs.db

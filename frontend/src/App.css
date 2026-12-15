@@ -1,0 +1,27 @@
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.backend-status {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+}
+
+.backend-status--loading {
+  color: #6c757d;
+}
+
+.backend-status--success {
+  color: #198754;
+  border-color: #198754;
+}
+
+.backend-status--error {
+  color: #dc3545;
+  border-color: #dc3545;
+}
