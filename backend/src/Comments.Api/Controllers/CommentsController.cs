@@ -1,0 +1,124 @@
+using Comments.Api.Contracts.Comments;
+using Comments.Application.Comments.Commands.CreateComment;
+using Comments.Application.Comments.Models;
+using Comments.Application.Comments.Queries.GetCommentById;
+using Comments.Application.Comments.Queries.GetComments;
+using Comments.Application.Comments.Queries.GetReplies;
+using Comments.Application.Common.Exceptions;
+using Comments.Application.Common.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Comments.Api.Controllers;
+
+[ApiController]
+[Route("api/comments")]
+public sealed class CommentsController(
+    CreateCommentHandler createCommentHandler,
+    GetCommentByIdHandler getCommentByIdHandler,
+    GetCommentsHandler getCommentsHandler,
+    GetRepliesHandler getRepliesHandler) : ControllerBase
+{
+    [HttpPost]
+    [ProducesResponseType<CommentDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CommentDto>> Create(
+        [FromBody] CreateCommentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new CreateCommentCommand(
+            request.UserName,
+            request.Email,
+            request.HomePage,
+            request.Text,
+            request.ParentCommentId);
+
+        var result = await createCommentHandler.HandleAsync(
+            command,
+            cancellationToken);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.Id },
+            result);
+    }
+
+    [HttpGet("{id:long}")]
+    [ProducesResponseType<CommentDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CommentDto>> GetById(
+        long id,
+        CancellationToken cancellationToken)
+    {
+        var result = await getCommentByIdHandler.HandleAsync(
+            id,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet]
+    [ProducesResponseType<PagedResult<CommentDto>>(
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<CommentDto>>> GetComments(
+        [FromQuery] int page = 1,
+        [FromQuery] CommentSortField sortBy = CommentSortField.CreatedAt,
+        [FromQuery] SortDirection sortDirection = SortDirection.Desc,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new GetCommentsQuery(
+            page,
+            sortBy,
+            sortDirection);
+
+        var result = await getCommentsHandler.HandleAsync(
+            query,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("{id:long}/replies")]
+    [ProducesResponseType<CursorPagedResult<CommentDto, ReplyCursor>>(
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CursorPagedResult<CommentDto, ReplyCursor>>>
+        GetReplies(
+            long id,
+            [FromQuery] DateTimeOffset? cursorCreatedAt = null,
+            [FromQuery] long? cursorId = null,
+            CancellationToken cancellationToken = default)
+    {
+        if (cursorCreatedAt.HasValue != cursorId.HasValue)
+        {
+            throw new ValidationException(
+                new Dictionary<string, string[]>
+                {
+                    ["cursor"] =
+                    [
+                        "Both cursorCreatedAt and cursorId must be provided."
+                    ]
+                });
+        }
+
+        ReplyCursor? cursor = null;
+
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+        {
+            cursor = new ReplyCursor(
+                cursorCreatedAt.Value.UtcDateTime,
+                cursorId.Value);
+        }
+
+        var query = new GetRepliesQuery(id, cursor);
+
+        var result = await getRepliesHandler.HandleAsync(
+            query,
+            cancellationToken);
+
+        return Ok(result);
+    }
+}
