@@ -1,0 +1,232 @@
+.mobile-sort-toolbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app {
+    padding: 16px 12px;
+  }
+
+  .app-header {
+    margin-bottom: 20px;
+  }
+
+  .app-header h1 {
+    font-size: 28px;
+  }
+
+  .comments-toolbar {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .comments-toolbar h2 {
+    font-size: 18px;
+  }
+
+  .mobile-sort-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+
+  .mobile-sort-toolbar label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .mobile-sort-toolbar select {
+    flex: 1;
+    min-width: 80px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+  }
+
+  .comments-table-container {
+    overflow: visible;
+    padding: 12px;
+    background: #f1f5f9;
+  }
+
+  .comments-table,
+  .comments-table tbody,
+  .comments-table tr,
+  .comments-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .comments-table {
+    table-layout: auto;
+  }
+
+  .comments-table thead {
+    display: none;
+  }
+
+  .comments-table .comment-root-row {
+    padding: 14px 12px 8px;
+    border: 1px solid #e2e8f0;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: #fff;
+  }
+
+  .comments-table .comment-root-row td {
+    padding: 0;
+  }
+
+  .comment-author-cell strong {
+    font-size: 16px;
+    color: #1e293b;
+  }
+
+  .comments-table .comment-root-row .comment-email,
+  .comments-table .comment-root-row .comment-date {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .comment-homepage {
+    font-size: 12px;
+  }
+
+  .comments-table .comment-root-row .comment-content-cell {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .comments-table .comment-replies-row {
+    margin-bottom: 12px;
+    padding: 0 12px 12px;
+    border: 1px solid #e2e8f0;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: #fff;
+  }
+
+  .comments-table .comment-replies-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .comments-table .comment-replies-row td {
+    padding: 0;
+  }
+
+  .comment-text {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .comment-children--indented {
+    margin-left: 0;
+    padding-left: 6px;
+    border-left: 2px solid #cbd5e1;
+  }
+
+  .comment-item {
+    padding: 10px 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .comment-item-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .comment-item-header strong {
+    font-size: 14px;
+  }
+
+  .comment-item-header .comment-email {
+    font-size: 12px;
+  }
+
+  .comment-actions {
+    gap: 12px;
+  }
+
+  .comment-actions .text-button {
+    min-height: 36px;
+  }
+
+  .comment-form {
+    margin: 8px 0;
+    padding: 12px;
+  }
+
+  .comment-form input,
+  .comment-form textarea {
+    font-size: 16px;
+  }
+
+  .root-comment-form {
+    padding: 0 12px;
+  }
+
+  .pagination {
+    justify-content: center;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .pagination-buttons {
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .pagination button {
+    min-height: 36px;
+    padding: 8px 10px;
+  }
+
+  .pagination-summary {
+    width: 100%;
+    text-align: center;
+  }
+
+  .error-message {
+    margin: 8px 0;
+  }
+
+  .comments-table .empty-state {
+    padding: 32px 12px;
+    border-radius: 8px;
+    background: #fff;
+  }
+}
+
+@media (max-width: 380px) {
+  .app {
+    padding: 12px 8px;
+  }
+
+  .comments-table-container {
+    padding: 8px;
+  }
+
+  .toolbar-actions {
+    gap: 6px;
+  }
+
+  .comment-item {
+    padding: 8px 6px;
+  }
+
+  .comment-children--indented {
+    padding-left: 4px;
+  }
+}
