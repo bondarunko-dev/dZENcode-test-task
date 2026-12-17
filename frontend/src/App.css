@@ -1,27 +1,55 @@
 .app {
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 32px 24px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.app-header h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  letter-spacing: -0.5px;
+}
+
+.app-header p {
+  margin: 0;
+  color: #64748b;
 }
 
 .backend-status {
-  margin-top: 24px;
-  padding: 16px;
-  background-color: #ffffff;
-  border: 1px solid #dee2e6;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
-}
-
-.backend-status--loading {
-  color: #6c757d;
+  font-size: 13px;
+  background: #fff;
 }
 
 .backend-status--success {
-  color: #198754;
-  border-color: #198754;
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
 }
 
 .backend-status--error {
-  color: #dc3545;
-  border-color: #dc3545;
+  color: #991b1b;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding: 16px 12px;
+  }
+
+  .app-header {
+    margin-bottom: 20px;
+  }
 }

@@ -1,0 +1,286 @@
+.comments-page {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+
+.comments-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  gap: 12px;
+}
+
+.comments-toolbar h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.comments-table-container {
+  overflow-x: auto;
+}
+
+.comments-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.comments-table th {
+  background: #f1f5f9;
+  color: #475569;
+  text-align: left;
+  font-size: 13px;
+  padding: 14px 16px;
+}
+
+.comments-table th:nth-child(1) {
+  width: 18%;
+}
+
+.comments-table th:nth-child(2) {
+  width: 22%;
+}
+
+.comments-table th:nth-child(3) {
+  width: 18%;
+}
+
+.comments-table th:nth-child(4) {
+  width: 42%;
+}
+
+.comments-table td {
+  padding: 16px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.comment-root-row {
+  border-top: 1px solid #e2e8f0;
+}
+
+.comment-root-row:hover {
+  background: #fafbfc;
+}
+
+.comment-replies-row td {
+  padding: 0 16px 16px;
+}
+
+.comment-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.comment-email,
+.comment-date,
+.comment-homepage {
+  font-size: 13px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.comment-homepage {
+  margin-top: 6px;
+}
+
+.comment-attachment {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.comment-tree {
+  margin-top: 8px;
+  min-width: 0;
+}
+
+.comment-children {
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.comment-children--indented {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 2px solid #cbd5e1;
+}
+
+.comment-item {
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  min-width: 0;
+}
+
+.comment-item-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.comment-item-header time {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.sort-button,
+.text-button {
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sort-button {
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+}
+
+.text-button {
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sort-button:hover,
+.text-button:hover {
+  text-decoration: underline;
+}
+
+.secondary-button,
+.pagination button,
+.error-message button {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.secondary-button:hover:not(:disabled),
+.pagination button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.pagination-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pagination .pagination-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.pagination .pagination-active:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.pagination-summary,
+.muted-text {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.loading-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e2e8f0;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: loading-spin 0.8s linear infinite;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px;
+  padding: 12px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+.comments-table .empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+@media (max-width: 640px) {
+  .comments-toolbar,
+  .pagination {
+    padding: 12px;
+  }
+
+  .comment-children--indented {
+    margin-left: 4px;
+    padding-left: 8px;
+  }
+}

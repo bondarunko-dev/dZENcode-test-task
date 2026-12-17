@@ -1,13 +1,24 @@
 import BackendStatus from './components/BackendStatus'
+import CommentsPage from './pages/CommentsPage'
+
 import './App.css'
+import './styles/comments.css'
+import './styles/forms.css'
+import './styles/responsive.css'
 
 function App() {
   return (
     <main className="app">
-      <h1>Comments</h1>
-      <p>Threaded comments application</p>
+      <header className="app-header">
+        <div>
+          <h1>Comments</h1>
+          <p>Threaded comments application</p>
+        </div>
 
-      <BackendStatus />
+        <BackendStatus />
+      </header>
+
+      <CommentsPage />
     </main>
   )
 }
