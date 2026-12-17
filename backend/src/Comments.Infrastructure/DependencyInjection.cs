@@ -1,4 +1,8 @@
-﻿using Comments.Infrastructure.Persistence;
+using Comments.Application.Abstractions.Messaging;
+using Comments.Application.Abstractions.Persistence;
+using Comments.Infrastructure.Persistence;
+using Comments.Infrastructure.Persistence.Outbox;
+using Comments.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +31,11 @@ public static class DependencyInjection
                 sqlOptions.CommandTimeout(30);
             });
         });
+
+        services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<ICommentReadRepository, CommentReadRepository>();
+        services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<IOutboxWriter, OutboxWriter>();
 
         return services;
     }
