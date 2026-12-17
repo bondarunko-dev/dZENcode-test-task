@@ -1,0 +1,47 @@
+erDiagram
+
+    Comments {
+        bigint Id PK "IDENTITY, clustered"
+        bigint ParentCommentId FK "Nullable"
+        nvarchar_100 UserName "Required"
+        nvarchar_255 Email "Required"
+        nvarchar_2048 HomePage "Nullable"
+        nvarchar_max Text "Required"
+        datetime2_7 CreatedAt "UTC"
+    }
+
+    Attachments {
+        bigint Id PK "IDENTITY, clustered"
+        bigint CommentId FK,UK "Required, unique"
+        nvarchar_255 FileName "Required"
+        varchar_100 ContentType "Required"
+        nvarchar_1024 OriginalObjectKey "Required"
+        nvarchar_1024 ProcessedObjectKey "Nullable"
+        bigint OriginalSize "Required"
+        bigint ProcessedSize "Nullable"
+        tinyint Status "0-4"
+        int ProcessingAttempts "Default 0"
+        datetime2_7 NextAttemptAt "Nullable, UTC"
+        datetime2_7 ProcessingStartedAt "Nullable, UTC"
+        datetime2_7 ProcessedAt "Nullable, UTC"
+        nvarchar_2000 ErrorMessage "Nullable"
+        rowversion RowVersion "Concurrency token"
+        datetime2_7 CreatedAt "UTC"
+    }
+
+    OutboxMessages {
+        uniqueidentifier Id PK "Nonclustered"
+        bigint SequenceNumber UK "IDENTITY, clustered"
+        varchar_255 Type "Versioned event type"
+        nvarchar_max Payload "JSON object"
+        datetime2_7 CreatedAt "UTC"
+        datetime2_7 ProcessedAt "Nullable, UTC"
+        int RetryCount "Default 0"
+        datetime2_7 NextAttemptAt "UTC"
+        nvarchar_2000 ErrorMessage "Nullable"
+        datetime2_7 FailedAt "Nullable, UTC"
+        rowversion RowVersion "Concurrency token"
+    }
+
+    Comments |o..o{ Comments : "parent of"
+    Comments ||..o| Attachments : "has"
