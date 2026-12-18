@@ -1,5 +1,8 @@
+using Comments.Api.Security;
+using Microsoft.AspNetCore.RateLimiting;
 using Comments.Api.Contracts.Comments;
 using Comments.Application.Comments.Commands.CreateComment;
+using Comments.Application.Comments.Commands.SubmitComment;
 using Comments.Application.Comments.Models;
 using Comments.Application.Comments.Queries.GetCommentById;
 using Comments.Application.Comments.Queries.GetComments;
@@ -13,15 +16,17 @@ namespace Comments.Api.Controllers;
 [ApiController]
 [Route("api/comments")]
 public sealed class CommentsController(
-    CreateCommentHandler createCommentHandler,
+    SubmitCommentHandler submitCommentHandler,
     GetCommentByIdHandler getCommentByIdHandler,
     GetCommentsHandler getCommentsHandler,
     GetRepliesHandler getRepliesHandler) : ControllerBase
 {
     [HttpPost]
+    [EnableRateLimiting(RateLimitingPolicies.CommentWrite)]
     [ProducesResponseType<CommentDto>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<CommentDto>> Create(
         [FromBody] CreateCommentRequest request,
         CancellationToken cancellationToken)
@@ -33,8 +38,13 @@ public sealed class CommentsController(
             request.Text,
             request.ParentCommentId);
 
-        var result = await createCommentHandler.HandleAsync(
+        var submitCommand = new SubmitCommentCommand(
             command,
+            request.CaptchaId,
+            request.CaptchaAnswer);
+
+        var result = await submitCommentHandler.HandleAsync(
+            submitCommand,
             cancellationToken);
 
         return CreatedAtAction(
@@ -44,6 +54,7 @@ public sealed class CommentsController(
     }
 
     [HttpGet("{id:long}")]
+    [EnableRateLimiting(RateLimitingPolicies.CommentRead)]
     [ProducesResponseType<CommentDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -59,6 +70,7 @@ public sealed class CommentsController(
     }
 
     [HttpGet]
+    [EnableRateLimiting(RateLimitingPolicies.CommentRead)]
     [ProducesResponseType<PagedResult<CommentDto>>(
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -81,6 +93,7 @@ public sealed class CommentsController(
     }
 
     [HttpGet("{id:long}/replies")]
+    [EnableRateLimiting(RateLimitingPolicies.CommentRead)]
     [ProducesResponseType<CursorPagedResult<CommentDto, ReplyCursor>>(
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

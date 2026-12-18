@@ -1,12 +1,13 @@
 using System.Net.Mail;
 using Comments.Application.Common.Exceptions;
+using Comments.Application.Security.Xhtml;
 using Comments.Domain.Entities;
 
 namespace Comments.Application.Comments.Commands.CreateComment;
 
 public sealed class CreateCommentValidator
 {
-    public const int MaxTextLength = 10_000;
+    public const int MaxTextLength = XhtmlValidator.MaxTextLength;
 
     public void Validate(CreateCommentCommand command)
     {
@@ -80,6 +81,17 @@ public sealed class CreateCommentValidator
         {
             errors["text"] =
                 [$"Comment text must not exceed {MaxTextLength} characters."];
+        }
+
+        else
+        {
+            var xhtmlError =
+                XhtmlValidator.GetValidationError(command.Text);
+
+            if (xhtmlError is not null)
+            {
+                errors["text"] = [xhtmlError];
+            }
         }
 
         if (command.ParentCommentId is <= 0)

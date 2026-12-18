@@ -1,3 +1,4 @@
+import CommentContent from './CommentContent'
 import type { CommentDto } from '../../models/comment'
 import { formatDateTime } from '../../utils/dateTime'
 import CommentTree from './CommentTree'
@@ -31,9 +32,7 @@ export default function CommentItem({
         </div>
       )}
 
-      <div className="comment-text">
-        {comment.text}
-      </div>
+      <CommentContent text={comment.text} />
 
       {comment.attachment && (
         <div className="comment-attachment">

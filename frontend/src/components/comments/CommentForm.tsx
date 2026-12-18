@@ -1,17 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import CommentEditor from './CommentEditor'
+import CaptchaField from './CaptchaField'
+
 import { createComment } from '../../api/commentsApi'
 import { ApiError, getErrorMessage } from '../../api/httpClient'
+
+import { useCaptcha } from '../../hooks/useCaptcha'
 
 import type {
   CommentDto,
   CreateCommentRequest,
 } from '../../models/comment'
 
-import {
-  validateComment,
-} from '../../utils/validation'
+import { validateComment } from '../../utils/validation'
 
 import type {
   CommentFormErrors,
@@ -71,6 +74,8 @@ export default function CommentForm({
 }: CommentFormProps) {
   const formId = useId()
 
+  const captcha = useCaptcha()
+
   const [values, setValues] =
     useState<FormValues>(INITIAL_VALUES)
 
@@ -92,6 +97,18 @@ export default function CommentForm({
     }
   }, [])
 
+  function clearFieldErrors(...fields: string[]) {
+    setErrors(previous => {
+      const next = { ...previous }
+
+      for (const field of fields) {
+        delete next[field]
+      }
+
+      return next
+    })
+  }
+
   function updateField(
     field: keyof FormValues,
     value: string,
@@ -101,13 +118,34 @@ export default function CommentForm({
       [field]: value,
     }))
 
-    setErrors(previous => {
-      const next = { ...previous }
-      delete next[field]
-      return next
-    })
+    clearFieldErrors(field)
+    setServerError(null)
+  }
+
+  function updateCaptchaAnswer(value: string) {
+    captcha.updateAnswer(value)
+
+    clearFieldErrors(
+      'captchaId',
+      'captchaAnswer',
+    )
 
     setServerError(null)
+  }
+
+  function refreshCaptcha() {
+    if (activeRequest.current !== null) {
+      return
+    }
+
+    clearFieldErrors(
+      'captchaId',
+      'captchaAnswer',
+    )
+
+    setServerError(null)
+
+    void captcha.refresh()
   }
 
   async function handleSubmit(
@@ -127,9 +165,22 @@ export default function CommentForm({
       homePage: values.homePage.trim() || null,
       text: values.text,
       parentCommentId,
+      captchaId: captcha.challenge?.id ?? '',
+      captchaAnswer: captcha.answer.trim(),
     }
 
     const validationErrors = validateComment(request)
+
+    const captchaValidationError =
+      captcha.getValidationError()
+
+    if (captchaValidationError) {
+      delete validationErrors.captchaId
+
+      validationErrors.captchaAnswer = [
+        captchaValidationError,
+      ]
+    }
 
     setErrors(validationErrors)
 
@@ -162,9 +213,23 @@ export default function CommentForm({
           )
 
           setErrors(fieldErrors)
+
+          if (error.status === 429) {
+            setServerError(
+              'Too many requests. Please wait before trying again.',
+            )
+          } else if (error.status === 503) {
+            setServerError(
+              'The service is temporarily unavailable. Please try again later.',
+            )
+          } else {
+            setServerError(getErrorMessage(error))
+          }
+        } else {
+          setServerError(getErrorMessage(error))
         }
 
-        setServerError(getErrorMessage(error))
+        void captcha.refresh()
       }
     } finally {
       activeRequest.current = null
@@ -201,6 +266,17 @@ export default function CommentForm({
       </div>
     )
   }
+
+  const captchaError = [
+    ...(errors.captchaId ?? []),
+    ...(errors.captchaAnswer ?? []),
+  ].join(' ')
+
+  const canSubmit =
+    !isSubmitting &&
+    !captcha.isLoading &&
+    !captcha.isExpired &&
+    captcha.challenge !== null
 
   return (
     <form
@@ -259,30 +335,36 @@ export default function CommentForm({
             Comment *
           </label>
 
-          <textarea
+          <CommentEditor
             id={`${formId}-text`}
-            name="text"
-            rows={5}
-            required
-            maxLength={10000}
             value={values.text}
-            aria-invalid={Boolean(errors.text)}
-            aria-describedby={
+            disabled={isSubmitting}
+            invalid={Boolean(errors.text)}
+            describedBy={
               errors.text
                 ? `${formId}-text-errors`
                 : undefined
             }
-            onChange={event =>
-              updateField('text', event.target.value)
+            onChange={value =>
+              updateField('text', value)
             }
           />
 
-          <div className="character-counter">
-            {values.text.length} / 10000
-          </div>
-
           {renderErrors('text')}
         </div>
+
+        <CaptchaField
+          challenge={captcha.challenge}
+          answer={captcha.answer}
+          remainingSeconds={captcha.remainingSeconds}
+          isLoading={captcha.isLoading}
+          isExpired={captcha.isExpired}
+          disabled={isSubmitting}
+          error={captcha.error}
+          validationError={captchaError || undefined}
+          onAnswerChange={updateCaptchaAnswer}
+          onRefresh={refreshCaptcha}
+        />
 
         {serverError && (
           <div className="form-server-error" role="alert">
@@ -294,6 +376,7 @@ export default function CommentForm({
           <button
             type="submit"
             className="primary-button"
+            disabled={!canSubmit}
           >
             {isSubmitting ? 'Submitting...' : 'Submit'}
           </button>

@@ -1,3 +1,4 @@
+import CommentContent from './CommentContent'
 import { Fragment } from 'react'
 
 import type { CommentDto } from '../../models/comment'
@@ -52,9 +53,7 @@ export default function CommentRow({
           role="cell"
           aria-label="Comment"
         >
-          <div className="comment-text">
-            {comment.text}
-          </div>
+          <CommentContent text={comment.text} />
 
           {comment.attachment && (
             <div className="comment-attachment">

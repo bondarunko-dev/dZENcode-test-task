@@ -18,6 +18,8 @@ export interface CreateCommentRequest {
   homePage: string | null
   text: string
   parentCommentId: number | null
+  captchaId: string
+  captchaAnswer: string
 }
 
 export const CommentSortField = {

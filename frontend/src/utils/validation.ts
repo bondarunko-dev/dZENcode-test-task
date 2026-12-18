@@ -1,3 +1,5 @@
+import { parseXhtml } from './xhtml'
+import { CAPTCHA_PATTERN } from '../models/captcha'
 import type { CreateCommentRequest } from '../models/comment'
 
 export type CommentFormErrors = Record<string, string[]>
@@ -47,10 +49,20 @@ export function validateComment(
     }
   }
 
-  if (!request.text.trim()) {
-    errors.text = ['Comment text is required.']
-  } else if (request.text.length > 10000) {
-    errors.text = ['Comment must not exceed 10000 characters.']
+  const xhtml = parseXhtml(request.text)
+
+  if (!xhtml.valid) {
+    errors.text = [xhtml.error]
+  }
+
+  if (!request.captchaId) {
+    errors.captchaId = ['CAPTCHA is required.']
+  }
+
+  if (!CAPTCHA_PATTERN.test(request.captchaAnswer.trim())) {
+    errors.captchaAnswer = [
+      'Enter the six characters from the image.',
+    ]
   }
 
   return errors

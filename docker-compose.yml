@@ -9,8 +9,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
+      Redis__ConnectionString: "redis:6379"
+      ReverseProxy__TrustedProxyHost: "frontend"
       ConnectionStrings__CommentsDatabase: "Server=sqlserver,1433;Database=CommentsDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-CommentsDev2026!};Encrypt=True;TrustServerCertificate=True;Connect Timeout=15;"
     depends_on:
+      redis:
+        condition: service_healthy
       sqlserver:
         condition: service_healthy
       migrator:
@@ -18,6 +22,7 @@ services:
     restart: unless-stopped
     networks:
       - comments-network
+      - proxy-network
 
   worker:
     image: comments-worker:local
@@ -66,7 +71,7 @@ services:
       - api
     restart: unless-stopped
     networks:
-      - comments-network
+      - proxy-network
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
@@ -90,8 +95,34 @@ services:
     networks:
       - comments-network
 
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - noeviction
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - comments-network
+
 networks:
   comments-network:
+    driver: bridge
+
+  proxy-network:
     driver: bridge
 
 volumes:
