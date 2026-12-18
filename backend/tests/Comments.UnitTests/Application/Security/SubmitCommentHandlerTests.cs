@@ -24,7 +24,9 @@ public sealed class SubmitCommentHandlerTests
         return new SubmitCommentHandler(
             null!,
             new CreateCommentValidator(),
-            captcha);
+            captcha,
+            null!,
+            null!);
     }
 
     [Fact]

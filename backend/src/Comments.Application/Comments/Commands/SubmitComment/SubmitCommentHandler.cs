@@ -1,4 +1,5 @@
 using Comments.Application.Abstractions.Security;
+using Comments.Application.Attachments.Validation;
 using Comments.Application.Comments.Commands.CreateComment;
 using Comments.Application.Comments.Models;
 using Comments.Application.Common.Exceptions;
@@ -8,7 +9,9 @@ namespace Comments.Application.Comments.Commands.SubmitComment;
 public sealed class SubmitCommentHandler(
     CreateCommentHandler createCommentHandler,
     CreateCommentValidator validator,
-    ICaptchaService captchaService)
+    ICaptchaService captchaService,
+    IAttachmentValidator attachmentValidator,
+    CreateCommentWithAttachmentHandler attachmentHandler)
 {
     public async Task<CommentDto> HandleAsync(
         SubmitCommentCommand command,
@@ -17,6 +20,11 @@ public sealed class SubmitCommentHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         validator.Validate(command.Comment);
+
+        if (command.Attachment is { } attachment)
+        {
+            attachmentValidator.ValidateMetadata(attachment);
+        }
 
         if (command.CaptchaId == Guid.Empty)
         {
@@ -42,6 +50,20 @@ public sealed class SubmitCommentHandler(
                         "CAPTCHA is invalid, expired or already used."
                     ]
                 });
+        }
+
+        if (command.Attachment is { } upload)
+        {
+            var validated =
+                await attachmentValidator.ValidateContentAsync(
+                    upload,
+                    cancellationToken);
+
+            return await attachmentHandler.HandleAsync(
+                command.Comment,
+                upload,
+                validated,
+                cancellationToken);
         }
 
         return await createCommentHandler.HandleAsync(

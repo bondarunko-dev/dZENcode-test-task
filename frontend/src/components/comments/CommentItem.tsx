@@ -1,3 +1,4 @@
+import AttachmentView from '../attachments/AttachmentView'
 import CommentContent from './CommentContent'
 import type { CommentDto } from '../../models/comment'
 import { formatDateTime } from '../../utils/dateTime'
@@ -35,10 +36,7 @@ export default function CommentItem({
       <CommentContent text={comment.text} />
 
       {comment.attachment && (
-        <div className="comment-attachment">
-          Attachment: {comment.attachment.fileName}
-          {' '}({comment.attachment.status})
-        </div>
+        <AttachmentView attachment={comment.attachment} />
       )}
 
       <CommentTree
