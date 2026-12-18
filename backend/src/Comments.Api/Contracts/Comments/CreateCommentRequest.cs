@@ -5,4 +5,6 @@ public sealed record CreateCommentRequest(
     string Email,
     string? HomePage,
     string Text,
-    long? ParentCommentId = null);
+    long? ParentCommentId = null,
+    Guid CaptchaId = default,
+    string? CaptchaAnswer = null);

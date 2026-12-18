@@ -4,6 +4,8 @@ import CommentsPage from './pages/CommentsPage'
 import './App.css'
 import './styles/comments.css'
 import './styles/forms.css'
+import './styles/editor.css'
+import './styles/captcha.css'
 import './styles/responsive.css'
 
 function App() {

@@ -49,6 +49,14 @@ public sealed class GlobalExceptionHandler(
                     Detail = notFoundException.Message
                 },
 
+            ServiceUnavailableException unavailableException =>
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status503ServiceUnavailable,
+                    Title = "Service temporarily unavailable.",
+                    Detail = unavailableException.Message
+                },
+
             DbUpdateConcurrencyException =>
                 new ProblemDetails
                 {

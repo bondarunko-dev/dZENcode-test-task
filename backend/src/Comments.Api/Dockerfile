@@ -30,6 +30,11 @@ RUN dotnet publish src/Comments.Api/Comments.Api.csproj \
 # Stage 2: Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.1 AS runtime
 
+# Fonts required for CAPTCHA image generation
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080
