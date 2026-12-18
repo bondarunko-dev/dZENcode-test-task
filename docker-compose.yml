@@ -10,9 +10,17 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
       Redis__ConnectionString: "redis:6379"
+      S3__ServiceUrl: "http://rustfs:9000"
+      S3__BucketName: "comments-attachments"
+      S3__Region: "us-east-1"
+      S3__AccessKey: "${S3_ACCESS_KEY:-commentsdev}"
+      S3__SecretKey: "${S3_SECRET_KEY:-CommentsStorage2026}"
+      S3__ForcePathStyle: "true"
       ReverseProxy__TrustedProxyHost: "frontend"
       ConnectionStrings__CommentsDatabase: "Server=sqlserver,1433;Database=CommentsDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-CommentsDev2026!};Encrypt=True;TrustServerCertificate=True;Connect Timeout=15;"
     depends_on:
+      storage-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       sqlserver:
@@ -31,11 +39,19 @@ services:
       dockerfile: src/Comments.Worker/Dockerfile
     environment:
       DOTNET_ENVIRONMENT: Production
+      S3__ServiceUrl: "http://rustfs:9000"
+      S3__BucketName: "comments-attachments"
+      S3__Region: "us-east-1"
+      S3__AccessKey: "${S3_ACCESS_KEY:-commentsdev}"
+      S3__SecretKey: "${S3_SECRET_KEY:-CommentsStorage2026}"
+      S3__ForcePathStyle: "true"
       ConnectionStrings__CommentsDatabase: "Server=sqlserver,1433;Database=CommentsDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-CommentsDev2026!};Encrypt=True;TrustServerCertificate=True;Connect Timeout=15;"
     depends_on:
       sqlserver:
         condition: service_healthy
       migrator:
+        condition: service_completed_successfully
+      storage-init:
         condition: service_completed_successfully
     restart: unless-stopped
     networks:
@@ -118,6 +134,40 @@ services:
     networks:
       - comments-network
 
+  rustfs:
+    image: rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    environment:
+      RUSTFS_ACCESS_KEY: "${S3_ACCESS_KEY:-commentsdev}"
+      RUSTFS_SECRET_KEY: "${S3_SECRET_KEY:-CommentsStorage2026}"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - rustfs-data:/data
+    mem_limit: 1g
+    restart: unless-stopped
+    networks:
+      - comments-network
+
+  storage-init:
+    image: amazon/aws-cli@sha256:d65adaae3d922167c7e726bc66049180e199db21b69fe73677d4a1c134064ee6
+    entrypoint: ["/bin/sh", "/scripts/init-storage.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: "${S3_ACCESS_KEY:-commentsdev}"
+      AWS_SECRET_ACCESS_KEY: "${S3_SECRET_KEY:-CommentsStorage2026}"
+      AWS_DEFAULT_REGION: "us-east-1"
+      AWS_EC2_METADATA_DISABLED: "true"
+      AWS_MAX_ATTEMPTS: "1"
+      AWS_PAGER: ""
+      S3_ENDPOINT: "http://rustfs:9000"
+      S3_BUCKET: "comments-attachments"
+    volumes:
+      - ./infrastructure/storage/init-storage.sh:/scripts/init-storage.sh:ro
+    depends_on:
+      rustfs:
+        condition: service_started
+    restart: "no"
+    networks:
+      - comments-network
+
 networks:
   comments-network:
     driver: bridge
@@ -127,3 +177,4 @@ networks:
 
 volumes:
   sqlserver-data:
+  rustfs-data:

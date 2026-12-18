@@ -1,4 +1,5 @@
 using Comments.Api.Security;
+using Comments.Application.Attachments.Models;
 using Microsoft.AspNetCore.RateLimiting;
 using Comments.Api.Contracts.Comments;
 using Comments.Application.Comments.Commands.CreateComment;
@@ -22,6 +23,7 @@ public sealed class CommentsController(
     GetRepliesHandler getRepliesHandler) : ControllerBase
 {
     [HttpPost]
+    [Consumes("application/json")]
     [EnableRateLimiting(RateLimitingPolicies.CommentWrite)]
     [ProducesResponseType<CommentDto>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -42,6 +44,75 @@ public sealed class CommentsController(
             command,
             request.CaptchaId,
             request.CaptchaAnswer);
+
+        var result = await submitCommentHandler.HandleAsync(
+            submitCommand,
+            cancellationToken);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.Id },
+            result);
+    }
+
+    [HttpPost]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(12 * 1024 * 1024)]
+    [RequestFormLimits(
+        MultipartBodyLengthLimit = 12 * 1024 * 1024,
+        ValueLengthLimit = 64 * 1024,
+        ValueCountLimit = 16)]
+    [EnableRateLimiting(RateLimitingPolicies.CommentWrite)]
+    [ProducesResponseType<CommentDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<CommentDto>> CreateMultipart(
+        [FromForm] CreateCommentFormRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (Request.Form.Files.Count > 1 ||
+            (Request.Form.Files.Count == 1 &&
+             request.Attachment is null))
+        {
+            throw new ValidationException(
+                new Dictionary<string, string[]>
+                {
+                    ["attachment"] =
+                    [
+                        "Only one attachment is allowed."
+                    ]
+                });
+        }
+
+        var command = new CreateCommentCommand(
+            request.UserName,
+            request.Email,
+            request.HomePage,
+            request.Text,
+            request.ParentCommentId);
+
+        using var stream =
+            request.Attachment?.OpenReadStream();
+
+        AttachmentUpload? upload = null;
+
+        if (request.Attachment is { } file &&
+            stream is not null)
+        {
+            upload = new AttachmentUpload(
+                file.FileName,
+                file.ContentType,
+                file.Length,
+                stream);
+        }
+
+        var submitCommand = new SubmitCommentCommand(
+            command,
+            request.CaptchaId,
+            request.CaptchaAnswer,
+            upload);
 
         var result = await submitCommentHandler.HandleAsync(
             submitCommand,

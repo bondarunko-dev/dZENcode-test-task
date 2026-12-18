@@ -5,6 +5,7 @@ using Comments.Application;
 using Comments.Application.Comments.Commands.SubmitComment;
 using Comments.Infrastructure;
 using Comments.Infrastructure.Redis;
+using Comments.Infrastructure.Storage.S3;
 using Comments.Infrastructure.Security.Captcha;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -15,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddRedisInfrastructure(builder.Configuration);
+builder.Services.AddS3Infrastructure(builder.Configuration);
 builder.Services.AddCaptchaInfrastructure();
 builder.Services.AddScoped<SubmitCommentHandler>();
 
@@ -35,6 +37,11 @@ builder.Services.AddHealthChecks()
         timeout: TimeSpan.FromSeconds(5))
     .AddCheck<RedisHealthCheck>(
         "redis",
+        failureStatus: HealthStatus.Unhealthy,
+        tags: ["ready"],
+        timeout: TimeSpan.FromSeconds(5))
+    .AddCheck<S3HealthCheck>(
+        "s3",
         failureStatus: HealthStatus.Unhealthy,
         tags: ["ready"],
         timeout: TimeSpan.FromSeconds(5));

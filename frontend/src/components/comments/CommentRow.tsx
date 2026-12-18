@@ -1,3 +1,4 @@
+import AttachmentView from '../attachments/AttachmentView'
 import CommentContent from './CommentContent'
 import { Fragment } from 'react'
 
@@ -56,10 +57,7 @@ export default function CommentRow({
           <CommentContent text={comment.text} />
 
           {comment.attachment && (
-            <div className="comment-attachment">
-              Attachment: {comment.attachment.fileName}
-              {' '}({comment.attachment.status})
-            </div>
+            <AttachmentView attachment={comment.attachment} />
           )}
         </td>
       </tr>

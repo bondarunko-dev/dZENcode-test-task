@@ -1,3 +1,5 @@
+using Comments.Application.Attachments.Queries.GetAttachmentContent;
+using Comments.Application.Attachments.Processing;
 using Comments.Application.Comments.Commands.CreateComment;
 using Comments.Application.Comments.Queries.GetCommentById;
 using Comments.Application.Comments.Queries.GetComments;
@@ -19,6 +21,9 @@ public static class DependencyInjection
         services.AddSingleton<CreateCommentValidator>();
 
         services.AddScoped<CreateCommentHandler>();
+        services.AddScoped<CreateCommentWithAttachmentHandler>();
+        services.AddScoped<AttachmentClaimHandler>();
+        services.AddScoped<GetAttachmentContentHandler>();
         services.AddScoped<GetCommentByIdHandler>();
         services.AddScoped<GetCommentsHandler>();
         services.AddScoped<GetRepliesHandler>();

@@ -67,7 +67,44 @@ export function getReplies(
 export function createComment(
   request: CreateCommentRequest,
   signal?: AbortSignal,
+  attachment?: File | null,
 ): Promise<CommentDto> {
+  if (attachment) {
+    const formData = new FormData()
+
+    formData.append('userName', request.userName)
+    formData.append('email', request.email)
+    formData.append('text', request.text)
+    formData.append('captchaId', request.captchaId)
+    formData.append('captchaAnswer', request.captchaAnswer)
+
+    if (request.homePage !== null) {
+      formData.append('homePage', request.homePage)
+    }
+
+    if (request.parentCommentId !== null) {
+      formData.append(
+        'parentCommentId',
+        String(request.parentCommentId),
+      )
+    }
+
+    formData.append(
+      'attachment',
+      attachment,
+      attachment.name,
+    )
+
+    return requestJson<CommentDto>(
+      BASE_URL,
+      {
+        method: 'POST',
+        body: formData,
+        signal,
+      },
+    )
+  }
+
   return requestJson<CommentDto>(
     BASE_URL,
     {

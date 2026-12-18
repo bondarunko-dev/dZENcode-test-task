@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 
 import CommentEditor from './CommentEditor'
 import CaptchaField from './CaptchaField'
+import AttachmentField from '../attachments/AttachmentField'
+import { validateAttachment } from '../../utils/attachmentValidation'
 
 import { createComment } from '../../api/commentsApi'
 import { ApiError, getErrorMessage } from '../../api/httpClient'
@@ -79,6 +81,9 @@ export default function CommentForm({
   const [values, setValues] =
     useState<FormValues>(INITIAL_VALUES)
 
+  const [attachment, setAttachment] =
+    useState<File | null>(null)
+
   const [errors, setErrors] =
     useState<CommentFormErrors>({})
 
@@ -120,6 +125,27 @@ export default function CommentForm({
 
     clearFieldErrors(field)
     setServerError(null)
+  }
+
+  function updateAttachment(file: File | null) {
+    setAttachment(file)
+    setServerError(null)
+
+    const error = file
+      ? validateAttachment(file)
+      : null
+
+    setErrors(previous => {
+      const next = { ...previous }
+
+      delete next.attachment
+
+      if (error) {
+        next.attachment = [error]
+      }
+
+      return next
+    })
   }
 
   function updateCaptchaAnswer(value: string) {
@@ -171,6 +197,14 @@ export default function CommentForm({
 
     const validationErrors = validateComment(request)
 
+    if (attachment) {
+      const attachmentError = validateAttachment(attachment)
+
+      if (attachmentError) {
+        validationErrors.attachment = [attachmentError]
+      }
+    }
+
     const captchaValidationError =
       captcha.getValidationError()
 
@@ -199,6 +233,7 @@ export default function CommentForm({
       createdComment = await createComment(
         request,
         controller.signal,
+        attachment,
       )
     } catch (error: unknown) {
       if (!controller.signal.aborted) {
@@ -352,6 +387,13 @@ export default function CommentForm({
 
           {renderErrors('text')}
         </div>
+
+        <AttachmentField
+          file={attachment}
+          disabled={isSubmitting}
+          error={errors.attachment?.join(' ')}
+          onChange={updateAttachment}
+        />
 
         <CaptchaField
           challenge={captcha.challenge}

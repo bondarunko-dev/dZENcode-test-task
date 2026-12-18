@@ -1,5 +1,7 @@
 using Comments.Application.Abstractions.Messaging;
 using Comments.Application.Abstractions.Persistence;
+using Comments.Application.Attachments.Validation;
+using Comments.Infrastructure.Attachments.Validation;
 using Comments.Infrastructure.Persistence;
 using Comments.Infrastructure.Persistence.Outbox;
 using Comments.Infrastructure.Persistence.Repositories;
@@ -33,6 +35,9 @@ public static class DependencyInjection
         });
 
         services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<IAttachmentRepository, AttachmentRepository>();
+        services.AddScoped<IAttachmentProcessingRepository, AttachmentProcessingRepository>();
+        services.AddSingleton<IAttachmentValidator, AttachmentValidator>();
         services.AddScoped<ICommentReadRepository, CommentReadRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<IOutboxWriter, OutboxWriter>();

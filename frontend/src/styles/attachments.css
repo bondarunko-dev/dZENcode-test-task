@@ -1,0 +1,121 @@
+.attachment-hint {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.attachment-field input[type="file"] {
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.attachment-selection,
+.attachment-view {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.attachment-selection {
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.attachment-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.attachment-status {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.attachment-status--failed {
+  color: #b91c1c;
+}
+
+.attachment-lightbox {
+  width: min(720px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: #1e293b;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+  overflow: auto;
+}
+
+.attachment-lightbox::backdrop {
+  background: rgb(15 23 42 / 80%);
+}
+
+.attachment-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.attachment-lightbox-header h3 {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.attachment-lightbox-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 20px;
+}
+
+.attachment-lightbox-image {
+  max-width: 100%;
+  max-height: 70dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.attachment-text {
+  width: 100%;
+  max-height: 65dvh;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .attachment-lightbox-header,
+  .attachment-lightbox-body {
+    padding: 12px;
+  }
+
+  .attachment-view .text-button {
+    min-height: 36px;
+  }
+}
