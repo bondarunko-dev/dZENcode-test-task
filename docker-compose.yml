@@ -39,6 +39,11 @@ services:
       dockerfile: src/Comments.Worker/Dockerfile
     environment:
       DOTNET_ENVIRONMENT: Production
+      RabbitMq__HostName: "rabbitmq"
+      RabbitMq__Port: "5672"
+      RabbitMq__VirtualHost: "comments"
+      RabbitMq__UserName: "${RABBITMQ_USER:-comments}"
+      RabbitMq__Password: "${RABBITMQ_PASSWORD:-CommentsRabbitDev2026!}"
       S3__ServiceUrl: "http://rustfs:9000"
       S3__BucketName: "comments-attachments"
       S3__Region: "us-east-1"
@@ -168,6 +173,28 @@ services:
     networks:
       - comments-network
 
+  rabbitmq:
+    image: rabbitmq:4-management-alpine@sha256:edcee80e7b2a6c010fcd8b243e3b70b92fa1f2785abcaac73d54cee3f2028d3b
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER:-comments}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:-CommentsRabbitDev2026!}"
+      RABBITMQ_DEFAULT_VHOST: comments
+    mem_limit: 768m
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - comments-network
+
 networks:
   comments-network:
     driver: bridge
@@ -176,5 +203,6 @@ networks:
     driver: bridge
 
 volumes:
+  rabbitmq-data:
   sqlserver-data:
   rustfs-data:
