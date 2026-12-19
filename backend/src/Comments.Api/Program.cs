@@ -16,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddRedisInfrastructure(builder.Configuration);
+builder.Services.AddCommentCaching();
 builder.Services.AddS3Infrastructure(builder.Configuration);
 builder.Services.AddCaptchaInfrastructure();
 builder.Services.AddScoped<SubmitCommentHandler>();
