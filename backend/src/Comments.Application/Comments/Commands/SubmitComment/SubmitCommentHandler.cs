@@ -1,3 +1,4 @@
+using Comments.Application.Abstractions.Caching;
 using Comments.Application.Abstractions.Security;
 using Comments.Application.Attachments.Validation;
 using Comments.Application.Comments.Commands.CreateComment;
@@ -11,7 +12,8 @@ public sealed class SubmitCommentHandler(
     CreateCommentValidator validator,
     ICaptchaService captchaService,
     IAttachmentValidator attachmentValidator,
-    CreateCommentWithAttachmentHandler attachmentHandler)
+    CreateCommentWithAttachmentHandler attachmentHandler,
+    ICommentListCacheInvalidator cacheInvalidator)
 {
     public async Task<CommentDto> HandleAsync(
         SubmitCommentCommand command,
@@ -52,6 +54,8 @@ public sealed class SubmitCommentHandler(
                 });
         }
 
+        CommentDto result;
+
         if (command.Attachment is { } upload)
         {
             var validated =
@@ -59,15 +63,21 @@ public sealed class SubmitCommentHandler(
                     upload,
                     cancellationToken);
 
-            return await attachmentHandler.HandleAsync(
+            result = await attachmentHandler.HandleAsync(
                 command.Comment,
                 upload,
                 validated,
                 cancellationToken);
         }
+        else
+        {
+            result = await createCommentHandler.HandleAsync(
+                command.Comment,
+                cancellationToken);
+        }
 
-        return await createCommentHandler.HandleAsync(
-            command.Comment,
-            cancellationToken);
+        await cacheInvalidator.InvalidateAsync();
+
+        return result;
     }
 }

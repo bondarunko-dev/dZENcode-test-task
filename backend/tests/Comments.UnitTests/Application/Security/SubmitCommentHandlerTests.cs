@@ -26,6 +26,7 @@ public sealed class SubmitCommentHandlerTests
             new CreateCommentValidator(),
             captcha,
             null!,
+            null!,
             null!);
     }
 
