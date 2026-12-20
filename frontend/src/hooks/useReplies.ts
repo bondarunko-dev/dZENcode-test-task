@@ -41,9 +41,11 @@ export function useReplies(parentCommentId: number) {
   const lastRequest = useRef<{
     cursor: ReplyCursor | null
     append: boolean
+    minimumItems: number
   }>({
     cursor: null,
     append: false,
+    minimumItems: 0,
   })
 
   useEffect(() => {
@@ -56,6 +58,7 @@ export function useReplies(parentCommentId: number) {
   const loadPage = useCallback(async (
     cursor: ReplyCursor | null,
     append: boolean,
+    minimumItems = 0,
   ): Promise<void> => {
     if (activeRequest.current !== null) {
       return
@@ -64,7 +67,12 @@ export function useReplies(parentCommentId: number) {
     const controller = new AbortController()
 
     activeRequest.current = controller
-    lastRequest.current = { cursor, append }
+
+    lastRequest.current = {
+      cursor,
+      append,
+      minimumItems,
+    }
 
     setState(previous => ({
       ...previous,
@@ -73,11 +81,29 @@ export function useReplies(parentCommentId: number) {
     }))
 
     try {
-      const result = await getReplies(
+      let result = await getReplies(
         parentCommentId,
         cursor,
         controller.signal,
       )
+
+      const loadedItems = [...result.items]
+
+      while (
+        !append &&
+        result.hasMore &&
+        result.nextCursor !== null &&
+        result.items.length > 0 &&
+        loadedItems.length < minimumItems
+      ) {
+        result = await getReplies(
+          parentCommentId,
+          result.nextCursor,
+          controller.signal,
+        )
+
+        loadedItems.push(...result.items)
+      }
 
       if (controller.signal.aborted) {
         return
@@ -85,8 +111,8 @@ export function useReplies(parentCommentId: number) {
 
       setState(previous => {
         const items = append
-          ? [...previous.items, ...result.items]
-          : [...result.items]
+          ? [...previous.items, ...loadedItems]
+          : loadedItems
 
         const uniqueItems = [
           ...new Map(
@@ -134,17 +160,34 @@ export function useReplies(parentCommentId: number) {
     return Promise.resolve()
   }, [state.hasMore, state.nextCursor, loadPage])
 
-  const reload = useCallback(() => {
+  const refreshVisible = useCallback(() => {
     activeRequest.current?.abort()
     activeRequest.current = null
 
-    return loadPage(null, false)
-  }, [loadPage])
+    const minimumItems =
+      state.items.length +
+      (state.isLoaded && !state.hasMore ? 1 : 0)
+
+    return loadPage(null, false, minimumItems)
+  }, [
+    loadPage,
+    state.items.length,
+    state.isLoaded,
+    state.hasMore,
+  ])
 
   const retry = useCallback(() => {
-    const { cursor, append } = lastRequest.current
+    const {
+      cursor,
+      append,
+      minimumItems,
+    } = lastRequest.current
 
-    return loadPage(cursor, append)
+    return loadPage(
+      cursor,
+      append,
+      minimumItems,
+    )
   }, [loadPage])
 
   return {
@@ -152,6 +195,6 @@ export function useReplies(parentCommentId: number) {
     retry,
     loadInitial,
     loadMore,
-    reload,
+    refreshVisible,
   }
 }

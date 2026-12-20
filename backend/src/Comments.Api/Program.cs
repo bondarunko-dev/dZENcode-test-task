@@ -1,3 +1,6 @@
+using Comments.Api.Realtime;
+using Comments.Infrastructure.Messaging.RabbitMq;
+using Comments.Api.Hubs;
 using Comments.Api.ExceptionHandling;
 using Comments.Api.HealthChecks;
 using Comments.Api.Security;
@@ -18,11 +21,17 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddRedisInfrastructure(builder.Configuration);
 builder.Services.AddCommentCaching();
 builder.Services.AddS3Infrastructure(builder.Configuration);
+builder.Services.AddRabbitMqInfrastructure(
+    builder.Configuration,
+    "comments-api");
+
+builder.Services.AddHostedService<RabbitMqNotificationConsumer>();
 builder.Services.AddCaptchaInfrastructure();
 builder.Services.AddScoped<SubmitCommentHandler>();
 
 // API services.
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -61,6 +70,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+app.MapHub<CommentsHub>("/hubs/comments");
 
 app.MapHealthChecks(
     "/health/live",

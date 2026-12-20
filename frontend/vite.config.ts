@@ -14,6 +14,12 @@ export default defineConfig({
         changeOrigin: true,
       },
 
+      '/hubs': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+        ws: true,
+      },
+
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,

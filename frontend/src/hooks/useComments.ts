@@ -15,8 +15,10 @@ export type CommentsState =
   | { status: 'error'; message: string }
 
 interface CommentsSnapshot {
+  queryKey: string
   requestKey: string
   state: CommentsState
+  refreshError: string | null
 }
 
 export function useComments(query: CommentsQuery) {
@@ -24,19 +26,33 @@ export function useComments(query: CommentsQuery) {
 
   const [revision, setRevision] = useState(0)
 
+  const queryKey =
+    `${page}:${sortBy}:${sortDirection}`
+
   const requestKey =
-    `${page}:${sortBy}:${sortDirection}:${revision}`
+    `${queryKey}:${revision}`
 
   const [snapshot, setSnapshot] =
     useState<CommentsSnapshot>({
+      queryKey: '',
       requestKey: '',
       state: { status: 'loading' },
+      refreshError: null,
     })
 
   const state: CommentsState =
-    snapshot.requestKey === requestKey
+    snapshot.queryKey === queryKey
       ? snapshot.state
       : { status: 'loading' }
+
+  const isRefreshing =
+    state.status === 'success' &&
+    snapshot.requestKey !== requestKey
+
+  const refreshError =
+    snapshot.queryKey === queryKey
+      ? snapshot.refreshError
+      : null
 
   const reload = useCallback(() => {
     setRevision(previous => previous + 1)
@@ -54,18 +70,37 @@ export function useComments(query: CommentsQuery) {
 
         if (!controller.signal.aborted) {
           setSnapshot({
+            queryKey,
             requestKey,
             state: { status: 'success', data },
+            refreshError: null,
           })
         }
       } catch (error: unknown) {
         if (!controller.signal.aborted) {
-          setSnapshot({
-            requestKey,
-            state: {
-              status: 'error',
-              message: getErrorMessage(error),
-            },
+          const message = getErrorMessage(error)
+
+          setSnapshot(previous => {
+            if (
+              previous.queryKey === queryKey &&
+              previous.state.status === 'success'
+            ) {
+              return {
+                ...previous,
+                requestKey,
+                refreshError: message,
+              }
+            }
+
+            return {
+              queryKey,
+              requestKey,
+              state: {
+                status: 'error',
+                message,
+              },
+              refreshError: null,
+            }
           })
         }
       }
@@ -76,10 +111,12 @@ export function useComments(query: CommentsQuery) {
     return () => {
       controller.abort()
     }
-  }, [page, sortBy, sortDirection, requestKey])
+  }, [page, sortBy, sortDirection, queryKey, requestKey])
 
   return {
     state,
     reload,
+    isRefreshing,
+    refreshError,
   }
 }
