@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
+import { CommentsRealtimeContext } from '../../utils/commentsRealtimeContext'
+import { useContext, useState } from 'react'
 
 import { useReplies } from '../../hooks/useReplies'
 
@@ -30,9 +32,43 @@ export default function CommentTree({
     error,
     loadInitial,
     loadMore,
-    reload,
+    refreshVisible,
     retry,
   } = useReplies(parentCommentId)
+
+  const subscribe = useContext(CommentsRealtimeContext)
+
+  useRealtimeRefresh(
+    subscribe,
+    event => {
+      if (!expanded) {
+        return false
+      }
+
+      if (event.kind === 'resync') {
+        return true
+      }
+
+      const notification = event.notification
+
+      if (
+        notification.eventType === 'CommentCreated.v1' &&
+        notification.parentCommentId === parentCommentId
+      ) {
+        return true
+      }
+
+      return items.some(comment =>
+        comment.id === notification.commentId ||
+        comment.id === notification.parentCommentId,
+      )
+    },
+    () => {
+      if (expanded) {
+        void refreshVisible()
+      }
+    },
+  )
 
   const canExpand = hasReplies || replyCreated
 
@@ -42,7 +78,11 @@ export default function CommentTree({
     setExpanded(nextExpanded)
 
     if (nextExpanded) {
-      void loadInitial()
+      if (isLoaded) {
+        void refreshVisible()
+      } else {
+        void loadInitial()
+      }
     }
   }
 
@@ -51,7 +91,7 @@ export default function CommentTree({
     setReplyCreated(true)
     setExpanded(true)
 
-    void reload()
+    void refreshVisible()
   }
 
   function handleRetry() {

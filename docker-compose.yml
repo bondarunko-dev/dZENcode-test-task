@@ -8,6 +8,11 @@ services:
       dockerfile: src/Comments.Api/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      RabbitMq__HostName: "rabbitmq"
+      RabbitMq__Port: "5672"
+      RabbitMq__VirtualHost: "comments"
+      RabbitMq__UserName: "${RABBITMQ_USER:-comments}"
+      RabbitMq__Password: "${RABBITMQ_PASSWORD:-CommentsRabbitDev2026!}"
       ASPNETCORE_HTTP_PORTS: "8080"
       Redis__ConnectionString: "redis:6379"
       S3__ServiceUrl: "http://rustfs:9000"

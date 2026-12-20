@@ -10,7 +10,8 @@ public static class RabbitMqDependencyInjection
 {
     public static IServiceCollection AddRabbitMqInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        string clientName = "comments-worker")
     {
         services.AddOptions<RabbitMqOptions>()
             .Bind(configuration.GetSection(
@@ -43,7 +44,7 @@ public static class RabbitMqDependencyInjection
                 VirtualHost = options.VirtualHost,
                 UserName = options.UserName,
                 Password = options.Password,
-                ClientProvidedName = "comments-worker",
+                ClientProvidedName = clientName,
                 AutomaticRecoveryEnabled = false,
                 RequestedHeartbeat = TimeSpan.FromSeconds(15),
                 RequestedConnectionTimeout =

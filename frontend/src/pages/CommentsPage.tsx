@@ -1,3 +1,6 @@
+import { useCommentsRealtime } from '../hooks/useCommentsRealtime'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
+import { CommentsRealtimeContext } from '../utils/commentsRealtimeContext'
 import { useState } from 'react'
 
 import {
@@ -23,7 +26,45 @@ export default function CommentsPage() {
 
   const [showForm, setShowForm] = useState(false)
 
-  const { state, reload } = useComments(query)
+  const {
+    state,
+    reload,
+    isRefreshing,
+    refreshError,
+  } = useComments(query)
+
+  const {
+    status: realtimeStatus,
+    subscribe,
+  } = useCommentsRealtime()
+
+  useRealtimeRefresh(
+    subscribe,
+    event => {
+      if (event.kind === 'resync') {
+        return true
+      }
+
+      const notification = event.notification
+
+      if (
+        notification.eventType === 'CommentCreated.v1' &&
+        notification.parentCommentId === null
+      ) {
+        return true
+      }
+
+      if (state.status !== 'success') {
+        return true
+      }
+
+      return state.data.items.some(comment =>
+        comment.id === notification.commentId ||
+        comment.id === notification.parentCommentId,
+      )
+    },
+    reload,
+  )
 
   function handleSort(field: CommentSortField) {
     setQuery(previous => ({
@@ -63,6 +104,13 @@ export default function CommentsPage() {
         <h2>Discussion</h2>
 
         <div className="toolbar-actions">
+          <span className="muted-text" role="status">
+            {realtimeStatus === 'connected'
+              ? 'Live'
+              : realtimeStatus === 'disconnected'
+                ? 'Live unavailable'
+                : 'Connecting...'}
+          </span>
           <button
             type="button"
             className="primary-button"
@@ -75,7 +123,7 @@ export default function CommentsPage() {
           <button
             type="button"
             className="secondary-button"
-            disabled={state.status === 'loading'}
+            disabled={state.status === 'loading' || isRefreshing}
             onClick={reload}
           >
             Refresh
@@ -106,11 +154,20 @@ export default function CommentsPage() {
 
       {state.status === 'success' && (
         <>
-          <CommentsTable
-            comments={state.data.items}
-            query={query}
-            onSort={handleSort}
-          />
+          {refreshError && (
+            <ErrorMessage
+              message={refreshError}
+              onRetry={reload}
+            />
+          )}
+
+          <CommentsRealtimeContext.Provider value={subscribe}>
+            <CommentsTable
+              comments={state.data.items}
+              query={query}
+              onSort={handleSort}
+            />
+          </CommentsRealtimeContext.Provider>
 
           <Pagination
             page={state.data.page}
