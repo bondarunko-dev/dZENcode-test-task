@@ -20,6 +20,11 @@ export default defineConfig({
         ws: true,
       },
 
+      '/graphql': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+      },
+
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
