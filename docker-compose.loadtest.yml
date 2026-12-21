@@ -1,0 +1,22 @@
+services:
+  api:
+    environment:
+      ReverseProxy__TrustedProxyHost: ""
+      RateLimiting__CommentWritePermitLimit: "3600"
+      RateLimiting__CommentReadPermitLimit: "3600"
+
+  frontend:
+    ports: !reset []
+    profiles:
+      - load-ui
+
+  k6:
+    image: grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+    profiles:
+      - load-test
+    environment:
+      BASE_URL: "http://api:8080"
+    volumes:
+      - ./tests/load:/scripts:ro
+    networks:
+      - comments-network

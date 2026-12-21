@@ -1,0 +1,48 @@
+THRESHOLDS
+
+    checks
+    Γ£ô 'rate==1' rate=100.00%
+
+    dropped_iterations
+    Γ£ù 'count==0' count=16
+
+    http_req_duration{operation:write}
+    Γ£ù 'p(95)<1000' p(95)=2.55s
+    Γ£ù 'p(99)<2000' p(99)=2.92s
+
+    http_req_failed
+    Γ£ô 'rate==0' rate=0.00%
+
+
+  Γûê TOTAL RESULTS
+
+    checks_total.......: 270     26.914822/s
+    checks_succeeded...: 100.00% 270 out of 270
+    checks_failed......: 0.00%   0 out of 270
+
+    Γ£ô write returns HTTP 201
+    Γ£ô write returns persisted comment
+
+    HTTP
+    http_req_duration..............: avg=412.68ms min=11.16ms med=22.73ms p(90)=2.11s p(95)=2.55s p(99)=2.92s max=2.98s
+      { expected_response:true }...: avg=412.68ms min=11.16ms med=22.73ms p(90)=2.11s p(95)=2.55s p(99)=2.92s max=2.98s
+      { operation:write }..........: avg=412.68ms min=11.16ms med=22.73ms p(90)=2.11s p(95)=2.55s p(99)=2.92s max=2.98s
+    http_req_failed................: 0.00% 0 out of 135
+    http_reqs......................: 135   13.457411/s
+
+    EXECUTION
+    dropped_iterations.............: 16    1.594952/s
+    iteration_duration.............: avg=414.48ms min=11.55ms med=23.23ms p(90)=2.12s p(95)=2.57s p(99)=2.93s max=3.01s
+    iterations.....................: 135   13.457411/s
+    vus............................: 0     min=0        max=30
+    vus_max........................: 31    min=15       max=31
+
+    NETWORK
+    data_received..................: 61 kB 6.1 kB/s
+    data_sent......................: 48 kB 4.7 kB/s
+
+
+
+
+running (10.0s), 000/031 VUs, 135 complete and 0 interrupted iterations
+write Γ£ô [ 100% ] 000/031 VUs  10s  15.00 iters/s
