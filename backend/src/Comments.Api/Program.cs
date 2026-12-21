@@ -1,3 +1,4 @@
+using Comments.Api.GraphQL;
 using Comments.Api.Realtime;
 using Comments.Infrastructure.Messaging.RabbitMq;
 using Comments.Api.Hubs;
@@ -32,6 +33,9 @@ builder.Services.AddScoped<SubmitCommentHandler>();
 // API services.
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
+
+builder.AddCommentsGraphQL();
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -70,6 +74,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+
+app.MapCommentsGraphQL();
+
 app.MapHub<CommentsHub>("/hubs/comments");
 
 app.MapHealthChecks(

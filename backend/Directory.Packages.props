@@ -5,6 +5,8 @@
   <!-- ASP.NET Core -->
   <ItemGroup>
     <PackageVersion Include="AWSSDK.S3" Version="4.1.100.1" />
+    <PackageVersion Include="HotChocolate.AspNetCore" Version="16.8.3" />
+    <PackageVersion Include="HotChocolate.CostAnalysis" Version="16.8.3" />
     <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
