@@ -1,27 +1,27 @@
 THRESHOLDS
 
     checks
-    Γ£ô 'rate==1' rate=100.00%
+    ✓ 'rate==1' rate=100.00%
 
     dropped_iterations
-    Γ£ù 'count==0' count=16
+    ✗ 'count==0' count=16
 
     http_req_duration{operation:write}
-    Γ£ù 'p(95)<1000' p(95)=2.55s
-    Γ£ù 'p(99)<2000' p(99)=2.92s
+    ✗ 'p(95)<1000' p(95)=2.55s
+    ✗ 'p(99)<2000' p(99)=2.92s
 
     http_req_failed
-    Γ£ô 'rate==0' rate=0.00%
+    ✓ 'rate==0' rate=0.00%
 
 
-  Γûê TOTAL RESULTS
+  █ TOTAL RESULTS
 
     checks_total.......: 270     26.914822/s
     checks_succeeded...: 100.00% 270 out of 270
     checks_failed......: 0.00%   0 out of 270
 
-    Γ£ô write returns HTTP 201
-    Γ£ô write returns persisted comment
+    ✓ write returns HTTP 201
+    ✓ write returns persisted comment
 
     HTTP
     http_req_duration..............: avg=412.68ms min=11.16ms med=22.73ms p(90)=2.11s p(95)=2.55s p(99)=2.92s max=2.98s
@@ -45,4 +45,4 @@ THRESHOLDS
 
 
 running (10.0s), 000/031 VUs, 135 complete and 0 interrupted iterations
-write Γ£ô [ 100% ] 000/031 VUs  10s  15.00 iters/s
+write ✓ [ 100% ] 000/031 VUs  10s  15.00 iters/s

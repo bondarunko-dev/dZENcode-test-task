@@ -45,9 +45,12 @@ export function useComments(query: CommentsQuery) {
       ? snapshot.state
       : { status: 'loading' }
 
+  const isRequestPending =
+    snapshot.requestKey !== requestKey
+
   const isRefreshing =
     state.status === 'success' &&
-    snapshot.requestKey !== requestKey
+    isRequestPending
 
   const refreshError =
     snapshot.queryKey === queryKey
@@ -117,6 +120,7 @@ export function useComments(query: CommentsQuery) {
     state,
     reload,
     isRefreshing,
+    isRequestPending,
     refreshError,
   }
 }

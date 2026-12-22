@@ -1,4 +1,4 @@
-# dZENcode Test Task ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Comments SPA
+# dZENcode Test Task - Comments SPA
 
 A full-stack single-page application for threaded comments,
 with asynchronous attachment processing, real-time updates
@@ -105,12 +105,12 @@ without requiring an AWS account or a LocalStack license.
 The backend follows a layered Clean Architecture approach
 with CQRS-style application handlers.
 
-- **Domain** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â entities, business rules and domain events.
-- **Application** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â use cases, validation and abstractions.
-- **Infrastructure** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â database, cache, messaging and storage.
-- **API** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â REST, GraphQL, SignalR and HTTP middleware.
-- **Worker** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â background attachment and outbox processing.
-- **Migrator** ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â database initialization and migrations.
+- **Domain** - entities, business rules and domain events.
+- **Application** - use cases, validation and abstractions.
+- **Infrastructure** - database, cache, messaging and storage.
+- **API** - REST, GraphQL, SignalR and HTTP middleware.
+- **Worker** - background attachment and outbox processing.
+- **Migrator** - database initialization and migrations.
 
 SQL Server is the primary source of truth.
 

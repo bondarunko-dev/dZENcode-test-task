@@ -272,3 +272,43 @@ developer tests.
 
 Run scenarios at a normal manual testing pace to avoid
 triggering application rate limits.
+
+## 13. Final Review Improvements
+
+### Real-time updates
+
+- SignalR notifications are coalesced with a two-second interval.
+- Automatic refresh waits for the active request to finish.
+- Newly submitted replies outside the current cursor page
+  display a confirmation until their page is loaded.
+
+### SignalR protection
+
+Nginx applies the following limits to the hub endpoint:
+
+- 5 requests per second per IP, with a burst of 20.
+- 10 concurrent active connections per IP.
+- 200 concurrent active connections in total.
+- HTTP 429 when a configured limit is exceeded.
+
+These values should be adjusted for production workloads.
+
+### Optional Cloudflare Tunnel demonstration
+
+For the isolated dzen-comments-demo Compose project,
+Windows users can enable original visitor IP restoration
+by executing the following PowerShell script:
+
+    .\infrastructure\nginx\enable-demo-real-ip.ps1
+
+Run the script again after recreating the frontend container.
+
+The script validates the Docker project, gateway and loopback
+port binding before configuring Nginx.
+
+This configuration assumes a trusted local host.
+Do not expose the origin port publicly or reuse this trust
+configuration for an unrestricted production deployment.
+
+The standard Docker Compose environment does not require
+Cloudflare Tunnel.
