@@ -30,6 +30,7 @@ export default function CommentsPage() {
     state,
     reload,
     isRefreshing,
+    isRequestPending,
     refreshError,
   } = useComments(query)
 
@@ -64,6 +65,7 @@ export default function CommentsPage() {
       )
     },
     reload,
+    isRequestPending,
   )
 
   function handleSort(field: CommentSortField) {

@@ -4,6 +4,8 @@ import { useContext, useState } from 'react'
 
 import { useReplies } from '../../hooks/useReplies'
 
+import type { CommentDto } from '../../models/comment'
+import CommentContent from './CommentContent'
 import CommentItem from './CommentItem'
 import CommentForm from './CommentForm'
 import LoadingIndicator from '../common/LoadingIndicator'
@@ -22,7 +24,7 @@ export default function CommentTree({
 }: CommentTreeProps) {
   const [expanded, setExpanded] = useState(false)
   const [showForm, setShowForm] = useState(false)
-  const [replyCreated, setReplyCreated] = useState(false)
+  const [createdReply, setCreatedReply] = useState<CommentDto | null>(null)
 
   const {
     items,
@@ -68,9 +70,10 @@ export default function CommentTree({
         void refreshVisible()
       }
     },
+    isLoading,
   )
 
-  const canExpand = hasReplies || replyCreated
+  const canExpand = hasReplies || createdReply !== null
 
   function handleToggle() {
     const nextExpanded = !expanded
@@ -86,9 +89,9 @@ export default function CommentTree({
     }
   }
 
-  function handleCreated() {
+  function handleCreated(comment: CommentDto) {
     setShowForm(false)
-    setReplyCreated(true)
+    setCreatedReply(comment)
     setExpanded(true)
 
     void refreshVisible()
@@ -174,6 +177,21 @@ export default function CommentTree({
               Load more replies
             </button>
           )}
+
+          {createdReply !== null &&
+            !items.some(comment => comment.id === createdReply.id) && (
+              <div className="comment-item" role="status">
+                <strong>Your reply was posted successfully.</strong>
+
+                <CommentContent text={createdReply.text} />
+
+                {hasMore && (
+                  <p className="muted-text">
+                    Load more replies to see it in chronological order.
+                  </p>
+                )}
+              </div>
+            )}
         </div>
       )}
     </div>
